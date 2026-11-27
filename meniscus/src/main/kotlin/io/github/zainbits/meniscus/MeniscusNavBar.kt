@@ -69,21 +69,34 @@ import kotlin.math.roundToInt
 
 /**
  * One tab of a [MeniscusNavBar]: a label (also its accessibility name) and an icon, given either as a
- * drawable resource or as an [ImageVector].
+ * drawable resource or as an [ImageVector]. An optional selected icon (for example the filled version of an
+ * outlined icon) shows in the selected pill; the two cross-fade as the pill moves. Without one, the pill shows
+ * the same icon.
  */
 @Immutable
 public class MeniscusNavItem private constructor(
     public val label: String,
     @param:DrawableRes @get:DrawableRes public val iconResId: Int,
     public val imageVector: ImageVector?,
+    @param:DrawableRes @get:DrawableRes public val selectedIconResId: Int,
+    public val selectedImageVector: ImageVector?,
 ) {
-    public constructor(label: String, @DrawableRes iconResId: Int) : this(label, iconResId, null)
-    public constructor(label: String, imageVector: ImageVector) : this(label, 0, imageVector)
+    public constructor(label: String, @DrawableRes iconResId: Int) : this(label, iconResId, null, 0, null)
+    public constructor(label: String, imageVector: ImageVector) : this(label, 0, imageVector, 0, null)
+    public constructor(label: String, @DrawableRes iconResId: Int, @DrawableRes selectedIconResId: Int) :
+        this(label, iconResId, null, selectedIconResId, null)
+    public constructor(label: String, imageVector: ImageVector, selectedImageVector: ImageVector) :
+        this(label, 0, imageVector, 0, selectedImageVector)
 
     override fun equals(other: Any?): Boolean =
-        other is MeniscusNavItem && label == other.label && iconResId == other.iconResId && imageVector == other.imageVector
+        other is MeniscusNavItem && label == other.label && iconResId == other.iconResId && imageVector == other.imageVector &&
+            selectedIconResId == other.selectedIconResId && selectedImageVector == other.selectedImageVector
 
-    override fun hashCode(): Int = (label.hashCode() * 31 + iconResId) * 31 + (imageVector?.hashCode() ?: 0)
+    override fun hashCode(): Int {
+        var h = (label.hashCode() * 31 + iconResId) * 31 + (imageVector?.hashCode() ?: 0)
+        h = (h * 31 + selectedIconResId) * 31 + (selectedImageVector?.hashCode() ?: 0)
+        return h
+    }
 
     override fun toString(): String = "MeniscusNavItem(label=$label)"
 }
@@ -331,6 +344,9 @@ private fun MeniscusSlot(
     onClick: () -> Unit,
 ) {
     val painter: Painter = item.imageVector?.let { rememberVectorPainter(it) } ?: painterResource(item.iconResId)
+    val selectedPainter: Painter = item.selectedImageVector?.let { rememberVectorPainter(it) }
+        ?: item.selectedIconResId.takeIf { it != 0 }?.let { painterResource(it) }
+        ?: painter
     var labelHeight by remember { mutableIntStateOf(0) }
     val iconLabelGapPx = with(LocalDensity.current) { MeniscusDimensions.ICON_LABEL_GAP.toPx() }
     Box(
@@ -368,7 +384,7 @@ private fun MeniscusSlot(
                     },
                 )
                 Icon(
-                    painter = painter,
+                    painter = selectedPainter,
                     contentDescription = null,
                     tint = selectedContentColor,
                     modifier = Modifier.size(MeniscusDimensions.ICON_SIZE).graphicsLayer {
