@@ -117,10 +117,45 @@ float mDist(float2 p) {
     return d;
 }
 
-float3 scene(float2 p) {
+// Inside, the depth to the bar's real outline. The union of slots and bridges above only knows each piece's own
+// edges, so where two pieces join it reports an edge that is not there (a slot's end cap inside a fused bar): the
+// glass would draw a rim, a lens and a reflection around every cap, circles inside the bar. So inside, the depth is
+// measured to what really lies outside: above and below the bar, past its two ends, the fillet circles of a
+// pinching neck, and the gap where two pills have come apart.
+float mInside(float2 p) {
+    float e = uMR - abs(p.y - uMCy);
+    e = min(e, -mSlot(p, uMSlots[0], 1.0e4, uMOuterBL, uMR));
+    for (int i = 0; i < $SLOTS; i++) {
+        if (float(i) == uMCount - 1.0) {
+            e = min(e, -mSlot(p, -1.0e4, uMSlots[i * 4 + 1], uMR, uMOuterBR));
+        }
+    }
+    for (int j = 0; j < ${SLOTS - 1}; j++) {
+        if (float(j) < uMCount - 1.0) {
+            float xm = uMBridges[j * 4];
+            float k = uMBridges[j * 4 + 2];
+            float n = uMBridges[j * 4 + 3];
+            if (n <= 0.0) {
+                e = min(e, p.x < xm ? -mSlot(p, -1.0e4, uMSlots[j * 4 + 1], uMR, uMR)
+                                    : -mSlot(p, uMSlots[j * 4 + 4], 1.0e4, uMR, uMR));
+            } else if (k > 0.0) {
+                e = min(e, length(float2(p.x - xm, abs(p.y - uMCy) - (n + k))) - k);
+            }
+        }
+    }
+    return -e;
+}
+
+// Outside: the union's distance (exact there). Inside: the deeper of it and the depth to the real outline.
+float mField(float2 p) {
     float d = mDist(p);
+    return d < 0.0 ? min(d, mInside(p)) : d;
+}
+
+float3 scene(float2 p) {
+    float d = mField(p);
     // Outward normal from the distance's gradient (two extra samples, forward differences).
-    float2 g = float2(mDist(p + float2(1.0, 0.0)) - d, mDist(p + float2(0.0, 1.0)) - d);
+    float2 g = float2(mField(p + float2(1.0, 0.0)) - d, mField(p + float2(0.0, 1.0)) - d);
     return float3(d, g / max(length(g), 0.0001));
 }
 
