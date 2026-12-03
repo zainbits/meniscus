@@ -12,7 +12,16 @@ import android.graphics.Paint
 import android.graphics.RuntimeShader
 import android.view.RoundedCorner
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -101,7 +110,12 @@ public class MeniscusNavItem private constructor(
     override fun toString(): String = "MeniscusNavItem(label=$label)"
 }
 
-/** Colors of a [MeniscusNavBar]; build one with [MeniscusNavBarDefaults.colors]. */
+/**
+ * Colors of a [MeniscusNavBar]; build one with [MeniscusNavBarDefaults.colors].
+ *
+ * @property badgeColor background of a tab's badge (see `badges` on [MeniscusNavBar]).
+ * @property badgeContentColor text of a tab's badge.
+ */
 @Immutable
 public class MeniscusNavBarColors(
     public val containerColor: Color,
@@ -109,6 +123,8 @@ public class MeniscusNavBarColors(
     public val contentColor: Color,
     public val selectedContentColor: Color,
     public val borderColor: Color,
+    public val badgeColor: Color = Color(0xFFE5484D),
+    public val badgeContentColor: Color = Color.White,
 ) {
     override fun equals(other: Any?): Boolean =
         other is MeniscusNavBarColors &&
@@ -116,7 +132,9 @@ public class MeniscusNavBarColors(
             selectedContainerColor == other.selectedContainerColor &&
             contentColor == other.contentColor &&
             selectedContentColor == other.selectedContentColor &&
-            borderColor == other.borderColor
+            borderColor == other.borderColor &&
+            badgeColor == other.badgeColor &&
+            badgeContentColor == other.badgeContentColor
 
     override fun hashCode(): Int {
         var h = containerColor.hashCode()
@@ -124,6 +142,8 @@ public class MeniscusNavBarColors(
         h = 31 * h + contentColor.hashCode()
         h = 31 * h + selectedContentColor.hashCode()
         h = 31 * h + borderColor.hashCode()
+        h = 31 * h + badgeColor.hashCode()
+        h = 31 * h + badgeContentColor.hashCode()
         return h
     }
 }
@@ -133,8 +153,11 @@ public object MeniscusNavBarDefaults {
     /** Most items a bar can hold; it is baked into the shader's uniform arrays. */
     public const val MaxItems: Int = MeniscusMotion.MAX_SLOTS
 
-    /** Height of the bar. */
+    /** Height of the bar (the default for `height` on [MeniscusNavBar]). */
     public val Height: Dp = 64.dp
+
+    /** Smallest height that still fits an icon above a label. */
+    public val MinHeight: Dp = 52.dp
 
     /** Suggested horizontal margin between the bar and the screen edges. */
     public val SideMargin: Dp = 12.dp
@@ -150,12 +173,16 @@ public object MeniscusNavBarDefaults {
         contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
         selectedContentColor: Color = MaterialTheme.colorScheme.onPrimary,
         borderColor: Color = MaterialTheme.colorScheme.outlineVariant,
+        badgeColor: Color = MaterialTheme.colorScheme.error,
+        badgeContentColor: Color = MaterialTheme.colorScheme.onError,
     ): MeniscusNavBarColors = MeniscusNavBarColors(
         containerColor = containerColor,
         selectedContainerColor = selectedContainerColor,
         contentColor = contentColor,
         selectedContentColor = selectedContentColor,
         borderColor = borderColor,
+        badgeColor = badgeColor,
+        badgeContentColor = badgeContentColor,
     )
 }
 
@@ -167,6 +194,8 @@ private object MeniscusDimensions {
     /** Outer bottom corner radius when the display reports no rounded corners (emulators, square screens). */
     val FALLBACK_OUTER_CORNER_RADIUS = 32.dp
     val ICON_SIZE = 24.dp
+    val BADGE_HEIGHT = 16.dp
+    val BADGE_DOT = 8.dp
     val ICON_LABEL_GAP = 2.dp
     val RIPPLE_RADIUS = 28.dp
     const val LABEL_SELECTED_SCALE = 0.85f
@@ -187,6 +216,9 @@ private object MeniscusDimensions {
  * @param colors see [MeniscusNavBarDefaults.colors].
  * @param labelStyle text style of the labels of unselected tabs.
  * @param glass draws the bar as liquid glass over a backdrop instead of solid colours; null = solid.
+ * @param height bar height, at least [MeniscusNavBarDefaults.MinHeight]; the selected pill keeps its proportions.
+ * @param badges a badge per tab, by index: a short text such as a count ("3", "9+"), an empty string for a dot, or
+ *   null (or a missing entry) for none. The badge sits on the icon's top end and moves with it.
  */
 @Composable
 public fun MeniscusNavBar(
@@ -197,9 +229,12 @@ public fun MeniscusNavBar(
     colors: MeniscusNavBarColors = MeniscusNavBarDefaults.colors(),
     labelStyle: TextStyle = MaterialTheme.typography.labelMedium,
     glass: MeniscusGlass? = null,
+    height: Dp = MeniscusNavBarDefaults.Height,
+    badges: List<String?> = emptyList(),
 ) {
     val count = items.size
     require(count in 1..MeniscusMotion.MAX_SLOTS) { "MeniscusNavBar supports 1..${MeniscusMotion.MAX_SLOTS} items" }
+    val barHeight = height.coerceAtLeast(MeniscusNavBarDefaults.MinHeight)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val visualSelected = if (rtl) count - 1 - selectedIndex else selectedIndex
     val model = remember { MeniscusModel() }
@@ -255,13 +290,16 @@ public fun MeniscusNavBar(
                     contentColor = colors.contentColor,
                     selectedContentColor = colors.selectedContentColor,
                     labelStyle = labelStyle,
+                    badge = badges.getOrNull(index),
+                    badgeColor = colors.badgeColor,
+                    badgeContentColor = colors.badgeContentColor,
                     onClick = { onSelect(index) },
                 )
             }
         },
         modifier = modifier
             .fillMaxWidth()
-            .height(MeniscusNavBarDefaults.Height)
+            .height(barHeight)
             .selectableGroup()
             .onGloballyPositioned { coordinates ->
                 if (glass != null) glassOffset = glass.backdrop.positionOf(coordinates) ?: Offset.Unspecified
@@ -311,7 +349,7 @@ public fun MeniscusNavBar(
             widthPx = width.toFloat(),
             heightPx = height.toFloat(),
             gapPx = MeniscusDimensions.GROUP_GAP.toPx(),
-            selectedWidthPx = MeniscusDimensions.SELECTED_PILL_WIDTH.toPx(),
+            selectedWidthPx = MeniscusDimensions.SELECTED_PILL_WIDTH.toPx() * (barHeight / MeniscusNavBarDefaults.Height),
             selected = visualSelected,
         )
         model.select(visualSelected)
@@ -341,6 +379,9 @@ private fun MeniscusSlot(
     contentColor: Color,
     selectedContentColor: Color,
     labelStyle: TextStyle,
+    badge: String?,
+    badgeColor: Color,
+    badgeContentColor: Color,
     onClick: () -> Unit,
 ) {
     val painter: Painter = item.imageVector?.let { rememberVectorPainter(it) } ?: painterResource(item.iconResId)
@@ -358,7 +399,7 @@ private fun MeniscusSlot(
                 role = Role.Tab,
                 onClick = onClick,
             )
-            .semantics { contentDescription = item.label },
+            .semantics { contentDescription = if (badge.isNullOrEmpty()) item.label else "${item.label}, $badge" },
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -392,6 +433,7 @@ private fun MeniscusSlot(
                         alpha = model.slotAccent(slot)
                     },
                 )
+                if (badge != null) MeniscusBadge(badge, badgeColor, badgeContentColor)
             }
             Spacer(Modifier.height(MeniscusDimensions.ICON_LABEL_GAP))
             Text(
@@ -410,6 +452,34 @@ private fun MeniscusSlot(
                         scaleX = scale
                         scaleY = scale
                     },
+            )
+        }
+    }
+}
+
+/** A count or a dot over the icon's top end; it may reach past the icon box. */
+@Composable
+private fun BoxScope.MeniscusBadge(text: String, color: Color, contentColor: Color) {
+    val dot = text.isEmpty()
+    val size = if (dot) MeniscusDimensions.BADGE_DOT else MeniscusDimensions.BADGE_HEIGHT
+    Box(
+        modifier = Modifier
+            .align(Alignment.TopEnd)
+            .offset(x = if (dot) 2.dp else 8.dp, y = if (dot) (-1).dp else (-5).dp)
+            .wrapContentSize(unbounded = true)
+            .defaultMinSize(minWidth = size, minHeight = size)
+            .height(size)
+            .background(color, CircleShape)
+            .padding(horizontal = if (dot) 0.dp else 4.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (!dot) {
+            Text(
+                text = text,
+                color = contentColor,
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.SemiBold),
+                maxLines = 1,
+                softWrap = false,
             )
         }
     }
