@@ -19,7 +19,7 @@ jobs:
       - name: Check the tag matches VERSION_NAME
         run: test "v$(sed -n 's/^VERSION_NAME=//p' gradle.properties)" = "${GITHUB_REF_NAME}"
       - name: Upload to Maven Central
-        run: ./gradlew :meniscus:testDebugUnitTest :meniscus:publishToMavenCentral --no-configuration-cache
+        run: ./gradlew :meniscus:testDebugUnitTest :meniscus:publishToMavenCentral --no-configuration-cache -Pcohesion.fromMaven=true
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}

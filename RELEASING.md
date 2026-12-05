@@ -17,8 +17,9 @@ Releases go to Maven Central as `io.github.zainbits:meniscus`. Everything here i
 
 ## Each release
 
-1. Set `VERSION_NAME` in `gradle.properties` and move the CHANGELOG's "unreleased" heading to the version.
-2. Commit, then tag and push: `git tag v0.1.0 && git push origin v0.1.0`.
-3. The Release workflow uploads a signed deployment. Open https://central.sonatype.com/publishing/deployments, check it validated, and press Publish. It appears on Maven Central within about 30 minutes.
+1. The engine first: the Cohesion version named in `gradle/libs.versions.toml` must already be on Maven Central (its repository has its own `RELEASING.md`). A release is built with `-Pcohesion.fromMaven=true`, so it fails if that version is missing instead of using a local checkout.
+2. Set `VERSION_NAME` in `gradle.properties` and move the CHANGELOG's "unreleased" heading to the version.
+3. Commit, then tag and push: `git tag v0.1.0 && git push origin v0.1.0`.
+4. The Release workflow uploads a signed deployment. Open https://central.sonatype.com/publishing/deployments, check it validated, and press Publish. It appears on Maven Central within about 30 minutes.
 
 To release from a machine instead of CI, put the same four values in `~/.gradle/gradle.properties` as `mavenCentralUsername`, `mavenCentralPassword`, `signingInMemoryKey`, `signingInMemoryKeyPassword` and run `./master.sh release`.

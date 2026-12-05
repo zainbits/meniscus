@@ -36,7 +36,7 @@ release() {
   doctor || { say "Fix the release settings first (RELEASING.md)."; return 1; }
   say "This uploads io.github.zainbits:meniscus:$(version) to the Maven Central portal (you still press Publish there)."
   read -r -p "Continue? [y/N] " r; [[ "$r" =~ ^[Yy] ]] || return 1
-  ./gradlew :meniscus:testDebugUnitTest :meniscus:publishToMavenCentral --no-configuration-cache
+  ./gradlew :meniscus:testDebugUnitTest :meniscus:publishToMavenCentral --no-configuration-cache -Pcohesion.fromMaven=true
 }
 
 agent_prompt() {

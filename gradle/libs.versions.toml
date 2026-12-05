@@ -1,12 +1,14 @@
 [versions]
 agp = "9.3.3"
 kotlin = "2.4.21"
-composeBom = "2026.04.01"
+composeBom = "2026.06.01"
+cohesion = "0.1.0"
 activityCompose = "1.13.0"
 junit = "4.13.2"
 mavenPublish = "0.37.0"
 
 [libraries]
+cohesion = { group = "io.github.zainbits", name = "cohesion", version.ref = "cohesion" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }

@@ -1,13 +1,14 @@
 # Changelog
 
-## Unreleased (feature/liquid-glass)
+## 0.2.0 (unreleased)
 
-- `MeniscusNavBar(glass = MeniscusGlass(backdrop))`: the bar as liquid glass over the content behind it (blur, edge lens, lit rim; the selected pill tinted with the selected container colour), through the shared engine `Cohesion`. Without `glass` the bar is unchanged.
-- Depends on `Cohesion` (built from `../cohesion` until it is published); Android Gradle Plugin 9.2.1.
+- `MeniscusNavBar(glass = MeniscusGlass(backdrop))`: the bar as liquid glass over the content behind it (blur, edge lens, lit rim; the selected pill tinted with the selected container colour), through the shared engine Cohesion. Without `glass` the bar is drawn as before.
 - `MeniscusNavItem(label, icon, selectedIcon)` (resource or `ImageVector`): an optional icon for the selected pill, such as the filled version of an outlined icon; it cross-fades with the plain one as the pill moves.
 - `MeniscusNavBar(height = ...)`: a size option (at least `MeniscusNavBarDefaults.MinHeight`, 52 dp); the selected pill keeps its proportions.
-- `MeniscusNavBar(badges = listOf(null, "3", ""))`: a badge per tab (a short count, or an empty string for a dot) on the icon's top end, read out with the tab's name; colours `badgeColor` and `badgeContentColor` (default: the theme's error colours).
-- Showcase: Liquid glass switch and clear-to-tinted slider on the Tune screen (glass on by default on this branch).
+- `MeniscusNavBar(badges = listOf(null, "3", ""))`: a badge per tab (a short count, or an empty string for a dot) on the icon's top end; a count is read out with the tab's name. Colours `badgeColor` and `badgeContentColor` (default: the theme's error colours).
+- New dependency, brought in automatically: `io.github.zainbits:cohesion:0.1.0`. Built with Android Gradle Plugin 9.3.3, Kotlin 2.4.21 and Compose BOM 2026.06.01.
+- Compatibility: code written for 0.1.0 compiles unchanged. The compiled signatures of `MeniscusNavBar`, `MeniscusNavBarDefaults.colors()` and the `MeniscusNavBarColors` constructor changed (new parameters with defaults), so a library compiled against 0.1.0 must be recompiled.
+- Showcase: Liquid glass switch (on by default) and clear-to-tinted slider on the Tune screen.
 
 ## 0.1.0 (2026-11-15)
 
