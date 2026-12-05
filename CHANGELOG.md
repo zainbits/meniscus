@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-05)
 
 - `MeniscusNavBar(glass = MeniscusGlass(backdrop))`: the bar as liquid glass over the content behind it (blur, edge lens, lit rim; the selected pill tinted with the selected container colour), through the shared engine Cohesion. Without `glass` the bar is drawn as before.
 - `MeniscusNavItem(label, icon, selectedIcon)` (resource or `ImageVector`): an optional icon for the selected pill, such as the filled version of an outlined icon; it cross-fades with the plain one as the pill moves.
