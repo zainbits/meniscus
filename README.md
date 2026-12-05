@@ -24,6 +24,16 @@ A *meniscus* is the curved surface of a liquid bridge between two drops. That cu
 
 ## What's new in 0.2.0
 
+<p align="center">
+  <img src="docs/meniscus-glass.gif" width="720" alt="Liquid glass mode with the default tint: the bar bends and blurs the tiles scrolling behind it while the selected tab pinches off"><br>
+  <sub>Glass with the default tint (<code>clarity = 0.35f</code>)</sub>
+</p>
+
+<p align="center">
+  <img src="docs/meniscus-glass-clear.gif" width="720" alt="Fully clear liquid glass: text and tiles behind the bar bend at its edges as they scroll"><br>
+  <sub>Fully clear glass (<code>clarity = 0f</code>): the content bends at the edges</sub>
+</p>
+
 - **Liquid glass mode.** Pass `glass = MeniscusGlass(backdrop)` and the bar bends, blurs and tints the content that scrolls behind it, with a lit rim. The pills, the necks and the pinching drop keep the same outline. Without `glass` the bar is drawn exactly as before.
 - **Selected icons.** An optional second icon per tab, such as the filled version of an outlined icon, cross-fades in as the pill moves.
 - **Badges.** A count or a dot per tab; a count is read out with the tab's name.
