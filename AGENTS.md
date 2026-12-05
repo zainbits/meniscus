@@ -6,6 +6,7 @@ Meniscus is a Jetpack Compose bottom navigation bar for Android 13+ whose select
 
 - `meniscus/src/main/kotlin/io/github/zainbits/meniscus/`
   - `MeniscusNavBar.kt`: public API (`MeniscusNavBar`, `MeniscusNavItem`, `MeniscusNavBarColors`, `MeniscusNavBarDefaults`), Compose layout, and the AGSL renderer.
+  - `MeniscusGlass.kt`: public `MeniscusGlass` and the bar's outline as a scene for the glass engine Cohesion (`io.github.zainbits:cohesion`).
   - `MeniscusModel.kt`: pure-Kotlin engine (springs, neck/bridge physics). No Android imports.
   - `MeniscusMotion.kt`: motion constants. No Android imports.
 - `meniscus/src/test/`: JVM checks for the engine (spring accuracy, tangency, 60/90/120 Hz independence, settling, interruption, snap).
